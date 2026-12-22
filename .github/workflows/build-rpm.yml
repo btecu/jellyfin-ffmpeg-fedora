@@ -6,10 +6,13 @@ on:
 
 jobs:
   build-rpm:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     strategy:
+      # Don't let a failure on one arch block the other's release assets
+      fail-fast: false
       matrix:
         fedora_version: [44, 45]
+        arch: [x86_64, aarch64]
 
     container:
       image: fedora:${{ matrix.fedora_version }}
@@ -37,7 +40,7 @@ jobs:
       - name: Build SRPM
         run: |
           mock \
-            -r fedora+rpmfusion_free-${{ matrix.fedora_version }}-x86_64 \
+            -r fedora+rpmfusion_free-${{ matrix.fedora_version }}-${{ matrix.arch }} \
             --resultdir results-srpm \
             --buildsrpm \
             --sources . \
@@ -47,7 +50,7 @@ jobs:
       - name: Build RPM
         run: |
           mock \
-            -r fedora+rpmfusion_free-${{ matrix.fedora_version }}-x86_64 \
+            -r fedora+rpmfusion_free-${{ matrix.fedora_version }}-${{ matrix.arch }} \
             --resultdir results-rpm \
             --rebuild results-srpm/*.src.rpm \
             --no-cleanup-after

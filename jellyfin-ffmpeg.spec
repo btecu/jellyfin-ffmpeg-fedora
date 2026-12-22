@@ -12,12 +12,10 @@ License:        LGPLv2+ and GPLv3+
 URL:            https://github.com/jellyfin/%{name}
 Source0:        https://github.com/jellyfin/%{name}/archive/refs/tags/v%{version}-%{patchset_release}.tar.gz
 
-ExclusiveArch:  x86_64
+ExclusiveArch:  x86_64 aarch64
 
 BuildRequires:  clang
-BuildRequires:  nasm
 
-BuildRequires:  AMF-devel
 BuildRequires:  lame-devel
 BuildRequires:  vulkan-loader-devel
 
@@ -46,13 +44,19 @@ BuildRequires:  pkgconfig(shaderc)
 BuildRequires:  pkgconfig(SvtAv1Enc)
 BuildRequires:  pkgconfig(theora)
 BuildRequires:  pkgconfig(vorbis)
-BuildRequires:  pkgconfig(vpl)
 BuildRequires:  pkgconfig(vpx)
 BuildRequires:  pkgconfig(x264)
 BuildRequires:  pkgconfig(x265)
 BuildRequires:  pkgconfig(zimg)
 BuildRequires:  pkgconfig(zlib)
 BuildRequires:  pkgconfig(zvbi-0.2)
+
+# x86 assembler, plus AMD AMF and Intel VPL, which upstream only enables on x86_64
+%ifarch x86_64
+BuildRequires:  nasm
+BuildRequires:  AMF-devel
+BuildRequires:  pkgconfig(vpl)
+%endif
 
 Obsoletes:      jellyfin-ffmpeg5
 Conflicts:      jellyfin < 10.10.0
@@ -127,8 +131,10 @@ cat debian/patches/*.patch | patch -p1
     --enable-vulkan-static \
     --enable-opencl \
     --enable-vaapi \
+%ifarch x86_64
     --enable-amf \
     --enable-libvpl \
+%endif
     --enable-ffnvcodec \
     --enable-cuda \
     --enable-cuda-llvm \

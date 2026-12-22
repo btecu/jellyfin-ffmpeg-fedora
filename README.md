@@ -1,8 +1,8 @@
 # jellyfin-ffmpeg-fedora
 
-This repo contains the packaging files needed to create RPM packages of [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg) for Fedora.
+This repo contains the packaging files needed to create RPM packages of [jellyfin-ffmpeg](https://github.com/jellyfin/jellyfin-ffmpeg) for Fedora on x86_64 and aarch64.
 
-I unfortunately don't personally have the bandwidth to implement and maintain everything the other upstream packages have for other distros (eg. arm64 support). If anyone else is interested in contributing these scripts upstream though, please feel free to do so.
+I unfortunately don't personally have the bandwidth to implement and maintain everything the other upstream packages have for other distros (eg. Rockchip hardware acceleration on arm64). If anyone else is interested in contributing these scripts upstream though, please feel free to do so.
 
 ## Building from source
 
@@ -33,7 +33,7 @@ The [`jellyfin-ffmpeg.spec`](./jellyfin-ffmpeg.spec) file can be built like any 
     ```bash
     fedora_ver=$(source /etc/os-release && echo "${VERSION_ID}")
     mock \
-        -r fedora+rpmfusion_free-${fedora_ver}-x86_64 \
+        -r fedora+rpmfusion_free-${fedora_ver}-$(uname -m) \
         --resultdir results-srpm \
         --buildsrpm \
         --sources . \
@@ -44,7 +44,7 @@ The [`jellyfin-ffmpeg.spec`](./jellyfin-ffmpeg.spec) file can be built like any 
 
     ```bash
     mock \
-        -r fedora+rpmfusion_free-${fedora_ver}-x86_64 \
+        -r fedora+rpmfusion_free-${fedora_ver}-$(uname -m) \
         --resultdir results-rpm \
         --rebuild results-srpm/*.src.rpm
     ```
