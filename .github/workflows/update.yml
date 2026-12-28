@@ -1,0 +1,70 @@
+name: Update to Latest Upstream Release
+
+on:
+  schedule:
+    - cron: '27 5 * * *'
+  workflow_dispatch:
+
+concurrency: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  UPSTREAM: jellyfin/jellyfin-ffmpeg
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check for a new release and update the spec file
+        id: check
+        run: .github/check-release.sh
+
+      - name: Upload spec file
+        if: steps.check.outputs.tag
+        uses: actions/upload-artifact@v7
+        with:
+          name: spec
+          path: jellyfin-ffmpeg.spec
+
+  build:
+    needs: check
+    if: needs.check.outputs.tag
+    uses: ./.github/workflows/build-rpm.yml
+
+  # Only runs if every build succeeded, so a broken update is never pushed
+  release:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Download spec file
+        uses: actions/download-artifact@v8
+        with:
+          name: spec
+
+      - name: Download RPMs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: rpm-*
+          path: rpms
+          merge-multiple: true
+
+      - name: Commit spec file and publish release
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+        run: .github/publish-release.sh
