@@ -1,7 +1,7 @@
 # Upstream ffmpeg version
-%global ffmpeg_version 8.1.3
+%global ffmpeg_version 8.1.4
 # Jellyfin patchset release
-%global patchset_release 2
+%global patchset_release 1
 
 Name:           jellyfin-ffmpeg
 Version:        %{ffmpeg_version}
@@ -162,6 +162,10 @@ rm -r %{buildroot}/discard
 
 
 %changelog
+* Mon Dec 28 2026 Bj Tecu - 8.1.4-1
+- Update to 8.1.4 and patchset release 1
+- https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v8.1.4-1
+
 * Wed Nov 18 2026 Bj Tecu - 8.1.3-2
 - Update to 8.1.3 and patchset release 2
 - https://github.com/jellyfin/jellyfin-ffmpeg/releases/tag/v8.1.3-2
